@@ -1,8 +1,8 @@
 import { buildReceiptData } from './buildPrintData'
-import { createNetworkBridgeProvider } from './networkBridgeProvider'
+import type { PrintingProvider } from './types'
 
 /** Reprints a paid order's receipt. Never kicks the drawer — that only happens on the original sale. */
-export async function reprintReceipt(orderId: string, bridgeUrl: string): Promise<void> {
+export async function reprintReceipt(orderId: string, provider: PrintingProvider): Promise<void> {
   const data = await buildReceiptData(orderId)
-  await createNetworkBridgeProvider(bridgeUrl).printReceipt(data, { kickDrawer: false })
+  await provider.printReceipt(data, { kickDrawer: false })
 }

@@ -5,11 +5,13 @@ import {
   getActiveDeviceId,
   getActiveMerchantId,
   getActiveOutletId,
+  getBluetoothPrinterAddress,
   getDeviceIdForOutlet,
   getTabSessionId,
   setActiveDeviceId,
   setActiveMerchantId,
   setActiveOutletId,
+  setBluetoothPrinterAddress,
   setDeviceIdForOutlet,
 } from './localSession'
 
@@ -78,6 +80,23 @@ describe('per-outlet device binding', () => {
     clearDeviceIdForOutlet('outlet-1')
     expect(getDeviceIdForOutlet('outlet-1')).toBeNull()
     expect(getDeviceIdForOutlet('outlet-2')).toBe('device-2')
+  })
+})
+
+describe('getBluetoothPrinterAddress', () => {
+  it('returns null when nothing has been paired yet', () => {
+    expect(getBluetoothPrinterAddress()).toBeNull()
+  })
+
+  it('stores and retrieves the paired printer address', () => {
+    setBluetoothPrinterAddress('00:11:22:33:44:55')
+    expect(getBluetoothPrinterAddress()).toBe('00:11:22:33:44:55')
+  })
+
+  it('is not cleared by clearActiveMerchant — it is tied to the device, not the merchant', () => {
+    setBluetoothPrinterAddress('00:11:22:33:44:55')
+    clearActiveMerchant()
+    expect(getBluetoothPrinterAddress()).toBe('00:11:22:33:44:55')
   })
 })
 

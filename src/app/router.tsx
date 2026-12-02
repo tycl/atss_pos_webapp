@@ -14,6 +14,7 @@ import { RecentOrdersPage } from '../features/ordering/pages/RecentOrdersPage'
 import { PaymentPage } from '../features/payment/pages/PaymentPage'
 import { DailySalesReportPage } from '../features/reports/pages/DailySalesReportPage'
 import { OwnerDashboardPage } from '../features/reports/pages/OwnerDashboardPage'
+import { BluetoothPrinterSettingsPage } from '../features/printing/pages/BluetoothPrinterSettingsPage'
 import { OutletSettingsPage } from '../features/settings/pages/OutletSettingsPage'
 import { StaffManagementPage } from '../features/staff/pages/StaffManagementPage'
 import { SyncIssuesPage } from '../features/sync/pages/SyncIssuesPage'
@@ -43,6 +44,7 @@ export const router = createBrowserRouter([
   { path: '/backoffice/outlets', element: <OutletManagementPage /> },
   { path: '/backoffice/tables', element: <TablesManagementPage /> },
   { path: '/backoffice/settings', element: <OutletSettingsPage /> },
+  { path: '/backoffice/android-printer', element: <BluetoothPrinterSettingsPage /> },
   { path: '/backoffice/staff', element: <StaffManagementPage /> },
   { path: '/backoffice/dashboard', element: <OwnerDashboardPage /> },
   { path: '/backoffice/sync-issues', element: <SyncIssuesPage /> },

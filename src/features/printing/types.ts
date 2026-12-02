@@ -57,9 +57,10 @@ export interface KitchenTicketData {
 }
 
 /**
- * Behind this interface: a Capacitor plugin (Android, not built — this
- * project targets web only for now) or the network-bridge implementation
- * (web — see networkBridgeProvider.ts). CLAUDE.md section 11.
+ * Behind this interface: a Capacitor plugin over Bluetooth (Android, receipt
+ * printer only for now — see capacitorBluetoothProvider.ts) or the
+ * network-bridge implementation (web — see networkBridgeProvider.ts).
+ * CLAUDE.md section 11. getPrintingProvider.ts picks the right one.
  */
 export interface PrintingProvider {
   printReceipt(data: ReceiptData, options?: { kickDrawer?: boolean }): Promise<void>

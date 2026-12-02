@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../lib/db'
+import { createNetworkBridgeProvider } from './networkBridgeProvider'
 import { reprintReceipt } from './reprintReceipt'
 
 const { fetchMock } = vi.hoisted(() => ({ fetchMock: vi.fn() }))
@@ -72,7 +73,7 @@ beforeEach(async () => {
 
 describe('reprintReceipt', () => {
   it('sends the receipt to the bridge without kicking the drawer', async () => {
-    await reprintReceipt('order-1', 'http://localhost:7777')
+    await reprintReceipt('order-1', createNetworkBridgeProvider('http://localhost:7777'))
 
     expect(fetchMock).toHaveBeenCalledWith(
       'http://localhost:7777/print',

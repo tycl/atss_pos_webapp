@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import { useEffect } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { getActiveOutletId } from '../../lib/localSession'
@@ -32,6 +33,15 @@ const NAV_LINKS = [
     label: 'Sync issues',
     description: 'Records stuck syncing, and why',
   },
+  ...(Capacitor.isNativePlatform()
+    ? [
+        {
+          to: '/backoffice/android-printer',
+          label: 'Bluetooth printer',
+          description: 'Pair this tablet’s receipt printer',
+        },
+      ]
+    : []),
 ]
 
 export function BackofficeHome() {

@@ -13,7 +13,7 @@ import { useStaffSession } from '../../auth/useStaffSession'
 import { DiscountModal } from '../../ordering/components/DiscountModal'
 import { getOrder, loadOrderAsCartLines } from '../../ordering/orderApi'
 import { buildReceiptData } from '../../printing/buildPrintData'
-import { createNetworkBridgeProvider } from '../../printing/networkBridgeProvider'
+import { getReceiptPrintingProvider } from '../../printing/getPrintingProvider'
 import { getSettings } from '../../settings/api'
 import { recordCashPayment, recordDuitNowPayment } from '../api'
 
@@ -84,10 +84,11 @@ export function PaymentPage() {
       }
 
       let printWarning: string | null = null
-      if (settings.print_bridge_url) {
+      const printingProvider = getReceiptPrintingProvider(settings)
+      if (printingProvider) {
         try {
           const receiptData = await buildReceiptData(orderId)
-          await createNetworkBridgeProvider(settings.print_bridge_url).printReceipt(receiptData, {
+          await printingProvider.printReceipt(receiptData, {
             kickDrawer: method === 'cash',
           })
         } catch (err) {

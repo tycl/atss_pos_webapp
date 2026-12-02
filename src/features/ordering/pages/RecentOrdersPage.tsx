@@ -6,6 +6,7 @@ import { formatSenAsRM } from '../../../lib/money'
 import type { Order } from '../../../lib/types'
 import { useLiveQuery } from '../../../lib/useLiveQuery'
 import { useStaffSession } from '../../auth/useStaffSession'
+import { getReceiptPrintingProvider } from '../../printing/getPrintingProvider'
 import { reprintReceipt } from '../../printing/reprintReceipt'
 import { listTables } from '../../tables/api'
 import { VoidOrderModal } from '../components/VoidOrderModal'
@@ -48,12 +49,13 @@ export function RecentOrdersPage() {
 
   async function handleReprint(order: Order) {
     setReprintMessage(null)
-    if (!settings?.print_bridge_url) {
-      setReprintMessage('No print-bridge agent configured in Outlet settings.')
+    const printingProvider = settings ? getReceiptPrintingProvider(settings) : null
+    if (!printingProvider) {
+      setReprintMessage('No receipt printer configured for this device yet.')
       return
     }
     try {
-      await reprintReceipt(order.id, settings.print_bridge_url)
+      await reprintReceipt(order.id, printingProvider)
       setReprintMessage(`Receipt for ${order.order_no} sent to the printer.`)
     } catch (err) {
       setReprintMessage(

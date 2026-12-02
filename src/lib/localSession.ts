@@ -12,6 +12,9 @@ const OUTLET_ID_KEY = 'atss-pos:active-outlet-id'
 const DEVICE_ID_KEY = 'atss-pos:active-device-id'
 const DEVICE_ID_PREFIX = 'atss-pos:device-id:'
 const TAB_SESSION_ID_KEY = 'atss-pos:tab-session-id'
+// A Bluetooth pairing is physically tied to this one tablet + printer, so
+// (unlike Settings.print_bridge_url) it's never synced to other devices.
+const BLUETOOTH_PRINTER_ADDRESS_KEY = 'atss-pos:bluetooth-printer-address'
 
 export function getActiveMerchantId(): string | null {
   return localStorage.getItem(MERCHANT_ID_KEY)
@@ -27,6 +30,14 @@ export function getActiveOutletId(): string | null {
 
 export function setActiveOutletId(outletId: string): void {
   localStorage.setItem(OUTLET_ID_KEY, outletId)
+}
+
+export function getBluetoothPrinterAddress(): string | null {
+  return localStorage.getItem(BLUETOOTH_PRINTER_ADDRESS_KEY)
+}
+
+export function setBluetoothPrinterAddress(address: string): void {
+  localStorage.setItem(BLUETOOTH_PRINTER_ADDRESS_KEY, address)
 }
 
 /** @deprecated Legacy global device-id key — see DEVICE_ID_KEY's own comment. */

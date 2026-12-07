@@ -36,7 +36,7 @@ import {
 import { PlaceOrderModal } from '../../features/ordering/components/PlaceOrderModal'
 import { loadOrderAsCartLines, placeOrder, updateOpenOrder } from '../../features/ordering/orderApi'
 import { buildKitchenTicketData } from '../../features/printing/buildPrintData'
-import { createNetworkBridgeProvider } from '../../features/printing/networkBridgeProvider'
+import { getKitchenPrintingProvider } from '../../features/printing/getPrintingProvider'
 import { OutletSwitcher } from '../../features/outlet/components/OutletSwitcher'
 import { ShiftControl } from '../../features/shift/components/ShiftControl'
 
@@ -199,12 +199,11 @@ export function PosHome() {
       setTimeout(() => setSuccessMessage(null), 3000)
       resetOrderContext()
 
-      if (settings.print_bridge_url) {
+      const kitchenPrinter = getKitchenPrintingProvider(settings)
+      if (kitchenPrinter) {
         try {
           const ticketData = await buildKitchenTicketData(order.id)
-          await createNetworkBridgeProvider(settings.print_bridge_url).printKitchenTicket(
-            ticketData,
-          )
+          await kitchenPrinter.printKitchenTicket(ticketData)
         } catch (err) {
           setPrintWarning(
             `Order placed, but the kitchen ticket didn't print: ${

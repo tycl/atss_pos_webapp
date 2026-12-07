@@ -74,11 +74,13 @@ describe('createCapacitorBluetoothProvider', () => {
     expect(atob(call.data)).toContain('D1-20260101-1')
   })
 
-  it('throws for kitchen tickets — not supported on Android yet', async () => {
+  it('sends base64-encoded ESC/POS bytes for a kitchen ticket to the configured address', async () => {
     const provider = createCapacitorBluetoothProvider('00:11:22:33:44:55')
-    await expect(provider.printKitchenTicket(kitchenTicket)).rejects.toThrow(
-      'not supported on Android',
-    )
-    expect(printMock).not.toHaveBeenCalled()
+    await provider.printKitchenTicket(kitchenTicket)
+
+    expect(printMock).toHaveBeenCalledTimes(1)
+    const call = printMock.mock.calls[0][0] as { address: string; data: string }
+    expect(call.address).toBe('00:11:22:33:44:55')
+    expect(atob(call.data)).toContain('D1-20260101-1')
   })
 })

@@ -16,6 +16,9 @@ const allOffSettings: Settings = {
   cash_rounding_enabled: false,
   duitnow_qr_url: null,
   print_bridge_url: null,
+  kitchen_print_bridge_url: null,
+  receipt_printer_enabled: true,
+  kitchen_printer_enabled: true,
   show_item_photos: false,
 }
 

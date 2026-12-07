@@ -43,6 +43,10 @@ export function OutletSettingsPage() {
         cash_rounding_enabled: form.get('cash_rounding_enabled') === 'on',
         duitnow_qr_url: String(form.get('duitnow_qr_url') || '').trim() || null,
         print_bridge_url: String(form.get('print_bridge_url') || '').trim() || null,
+        kitchen_print_bridge_url:
+          String(form.get('kitchen_print_bridge_url') || '').trim() || null,
+        receipt_printer_enabled: form.get('receipt_printer_enabled') === 'on',
+        kitchen_printer_enabled: form.get('kitchen_printer_enabled') === 'on',
         show_item_photos: form.get('show_item_photos') === 'on',
       })
       setSaved(true)
@@ -140,19 +144,55 @@ export function OutletSettingsPage() {
             />
           )}
 
-          <label className="block text-sm text-slate-600">
-            Print-bridge agent URL
-            <input
-              name="print_bridge_url"
-              defaultValue={settings?.print_bridge_url ?? ''}
-              placeholder="http://localhost:7777"
-              className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
-            />
-            <span className="mt-1 block text-xs text-slate-400">
-              Address of the print-bridge agent running on this counter's PC. Leave blank to disable
-              printing.
-            </span>
-          </label>
+          <fieldset className="space-y-2">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                name="receipt_printer_enabled"
+                defaultChecked={settings?.receipt_printer_enabled}
+                className="h-4 w-4"
+              />
+              <span className="font-medium text-slate-800">Receipt printer</span>
+            </label>
+            <label className="block text-sm text-slate-600">
+              Receipt printer bridge URL
+              <input
+                name="print_bridge_url"
+                defaultValue={settings?.print_bridge_url ?? ''}
+                placeholder="http://localhost:7777"
+                className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+              />
+              <span className="mt-1 block text-xs text-slate-400">
+                Address of the print-bridge agent for this printer. Turn the switch above off to
+                stop printing without losing this address.
+              </span>
+            </label>
+          </fieldset>
+
+          <fieldset className="space-y-2">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                name="kitchen_printer_enabled"
+                defaultChecked={settings?.kitchen_printer_enabled}
+                className="h-4 w-4"
+              />
+              <span className="font-medium text-slate-800">Kitchen printer</span>
+            </label>
+            <label className="block text-sm text-slate-600">
+              Kitchen printer bridge URL
+              <input
+                name="kitchen_print_bridge_url"
+                defaultValue={settings?.kitchen_print_bridge_url ?? ''}
+                placeholder="http://localhost:7778"
+                className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+              />
+              <span className="mt-1 block text-xs text-slate-400">
+                Address of a second, separate print-bridge agent process for kitchen tickets —
+                usually the same PC on a different port.
+              </span>
+            </label>
+          </fieldset>
 
           {error && <p className="text-sm text-red-600">{error}</p>}
           {saved && <p className="text-sm text-green-700">Saved.</p>}

@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { setBluetoothPrinterAddress } from '../../lib/localSession'
+import {
+  setBluetoothPrinterAddress,
+  setKitchenBluetoothPrinterAddress,
+  setKitchenPrinterEnabled,
+  setReceiptPrinterEnabled,
+} from '../../lib/localSession'
 import type { Settings } from '../../lib/types'
-import { getReceiptPrintingProvider } from './getPrintingProvider'
+import { getKitchenPrintingProvider, getReceiptPrintingProvider } from './getPrintingProvider'
 import type { PrintingProvider } from './types'
 
 const {
@@ -34,6 +39,9 @@ const baseSettings: Settings = {
   cash_rounding_enabled: false,
   duitnow_qr_url: null,
   print_bridge_url: null,
+  kitchen_print_bridge_url: null,
+  receipt_printer_enabled: true,
+  kitchen_printer_enabled: true,
   show_item_photos: false,
 }
 
@@ -81,6 +89,88 @@ describe('getReceiptPrintingProvider', () => {
     isNativePlatformMock.mockReturnValue(false)
 
     expect(getReceiptPrintingProvider(baseSettings)).toBeNull()
+    expect(createNetworkBridgeProviderMock).not.toHaveBeenCalled()
+  })
+
+  it('on Android, returns null when the receipt printer is paired but disabled', () => {
+    isNativePlatformMock.mockReturnValue(true)
+    setBluetoothPrinterAddress('00:11:22:33:44:55')
+    setReceiptPrinterEnabled(false)
+
+    expect(getReceiptPrintingProvider(baseSettings)).toBeNull()
+    expect(createCapacitorBluetoothProviderMock).not.toHaveBeenCalled()
+  })
+
+  it('on web, returns null when receipt_printer_enabled is false even with a URL set', () => {
+    isNativePlatformMock.mockReturnValue(false)
+
+    const provider = getReceiptPrintingProvider({
+      ...baseSettings,
+      print_bridge_url: 'http://localhost:7777',
+      receipt_printer_enabled: false,
+    })
+
+    expect(provider).toBeNull()
+    expect(createNetworkBridgeProviderMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('getKitchenPrintingProvider', () => {
+  it('on Android, returns a Bluetooth provider when a kitchen printer is paired', () => {
+    isNativePlatformMock.mockReturnValue(true)
+    setKitchenBluetoothPrinterAddress('AA:BB:CC:DD:EE:FF')
+
+    const provider = getKitchenPrintingProvider(baseSettings)
+
+    expect(createCapacitorBluetoothProviderMock).toHaveBeenCalledWith('AA:BB:CC:DD:EE:FF')
+    expect(provider).toBe(bluetoothProvider)
+  })
+
+  it('on Android, returns null when no kitchen printer is paired yet', () => {
+    isNativePlatformMock.mockReturnValue(true)
+
+    expect(getKitchenPrintingProvider(baseSettings)).toBeNull()
+    expect(createCapacitorBluetoothProviderMock).not.toHaveBeenCalled()
+  })
+
+  it('on web, returns a network-bridge provider when kitchen_print_bridge_url is set', () => {
+    isNativePlatformMock.mockReturnValue(false)
+
+    const provider = getKitchenPrintingProvider({
+      ...baseSettings,
+      kitchen_print_bridge_url: 'http://localhost:7778',
+    })
+
+    expect(createNetworkBridgeProviderMock).toHaveBeenCalledWith('http://localhost:7778')
+    expect(provider).toBe(networkProvider)
+  })
+
+  it('on web, returns null when no kitchen print-bridge agent is configured', () => {
+    isNativePlatformMock.mockReturnValue(false)
+
+    expect(getKitchenPrintingProvider(baseSettings)).toBeNull()
+    expect(createNetworkBridgeProviderMock).not.toHaveBeenCalled()
+  })
+
+  it('on Android, returns null when the kitchen printer is paired but disabled', () => {
+    isNativePlatformMock.mockReturnValue(true)
+    setKitchenBluetoothPrinterAddress('AA:BB:CC:DD:EE:FF')
+    setKitchenPrinterEnabled(false)
+
+    expect(getKitchenPrintingProvider(baseSettings)).toBeNull()
+    expect(createCapacitorBluetoothProviderMock).not.toHaveBeenCalled()
+  })
+
+  it('on web, returns null when kitchen_printer_enabled is false even with a URL set', () => {
+    isNativePlatformMock.mockReturnValue(false)
+
+    const provider = getKitchenPrintingProvider({
+      ...baseSettings,
+      kitchen_print_bridge_url: 'http://localhost:7778',
+      kitchen_printer_enabled: false,
+    })
+
+    expect(provider).toBeNull()
     expect(createNetworkBridgeProviderMock).not.toHaveBeenCalled()
   })
 })

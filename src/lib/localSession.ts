@@ -14,7 +14,15 @@ const DEVICE_ID_PREFIX = 'atss-pos:device-id:'
 const TAB_SESSION_ID_KEY = 'atss-pos:tab-session-id'
 // A Bluetooth pairing is physically tied to this one tablet + printer, so
 // (unlike Settings.print_bridge_url) it's never synced to other devices.
+// This key is the receipt printer; KITCHEN_BLUETOOTH_PRINTER_ADDRESS_KEY is
+// the second, independent kitchen printer.
 const BLUETOOTH_PRINTER_ADDRESS_KEY = 'atss-pos:bluetooth-printer-address'
+const KITCHEN_BLUETOOTH_PRINTER_ADDRESS_KEY = 'atss-pos:kitchen-bluetooth-printer-address'
+// On/off switches independent of the addresses above, so a printer can be
+// disabled without losing its pairing. Same device-local reasoning as the
+// addresses themselves.
+const RECEIPT_PRINTER_ENABLED_KEY = 'atss-pos:receipt-printer-enabled'
+const KITCHEN_PRINTER_ENABLED_KEY = 'atss-pos:kitchen-printer-enabled'
 
 export function getActiveMerchantId(): string | null {
   return localStorage.getItem(MERCHANT_ID_KEY)
@@ -38,6 +46,30 @@ export function getBluetoothPrinterAddress(): string | null {
 
 export function setBluetoothPrinterAddress(address: string): void {
   localStorage.setItem(BLUETOOTH_PRINTER_ADDRESS_KEY, address)
+}
+
+export function getKitchenBluetoothPrinterAddress(): string | null {
+  return localStorage.getItem(KITCHEN_BLUETOOTH_PRINTER_ADDRESS_KEY)
+}
+
+export function setKitchenBluetoothPrinterAddress(address: string): void {
+  localStorage.setItem(KITCHEN_BLUETOOTH_PRINTER_ADDRESS_KEY, address)
+}
+
+export function isReceiptPrinterEnabled(): boolean {
+  return localStorage.getItem(RECEIPT_PRINTER_ENABLED_KEY) !== 'false'
+}
+
+export function setReceiptPrinterEnabled(enabled: boolean): void {
+  localStorage.setItem(RECEIPT_PRINTER_ENABLED_KEY, enabled ? 'true' : 'false')
+}
+
+export function isKitchenPrinterEnabled(): boolean {
+  return localStorage.getItem(KITCHEN_PRINTER_ENABLED_KEY) !== 'false'
+}
+
+export function setKitchenPrinterEnabled(enabled: boolean): void {
+  localStorage.setItem(KITCHEN_PRINTER_ENABLED_KEY, enabled ? 'true' : 'false')
 }
 
 /** @deprecated Legacy global device-id key — see DEVICE_ID_KEY's own comment. */

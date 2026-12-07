@@ -1,6 +1,6 @@
 import { registerPlugin } from '@capacitor/core'
-import { buildReceiptBytes } from './escpos'
-import type { PrintingProvider, ReceiptData } from './types'
+import { buildKitchenTicketBytes, buildReceiptBytes } from './escpos'
+import type { KitchenTicketData, PrintingProvider, ReceiptData } from './types'
 
 export interface BluetoothPrinterDevice {
   name: string | null
@@ -27,10 +27,10 @@ export async function listPairedBluetoothPrinters(): Promise<BluetoothPrinterDev
 }
 
 /**
- * Android implementation of PrintingProvider (CLAUDE.md section 2) for the
- * receipt/drawer printer, over Bluetooth Classic SPP. Kitchen ticket
- * printing on Android is out of scope for now — see
- * src/features/printing/getPrintingProvider.ts.
+ * Android implementation of PrintingProvider (CLAUDE.md section 2) over
+ * Bluetooth Classic SPP. One instance is scoped to one printer's address —
+ * getPrintingProvider.ts creates a separate instance per printer (receipt,
+ * kitchen) and only calls the matching method on each.
  */
 export function createCapacitorBluetoothProvider(address: string): PrintingProvider {
   return {
@@ -38,8 +38,9 @@ export function createCapacitorBluetoothProvider(address: string): PrintingProvi
       const bytes = buildReceiptBytes(data, options)
       await BluetoothPrinter.print({ address, data: bytesToBase64(bytes) })
     },
-    async printKitchenTicket() {
-      throw new Error('Kitchen ticket printing is not supported on Android yet')
+    async printKitchenTicket(data: KitchenTicketData) {
+      const bytes = buildKitchenTicketBytes(data)
+      await BluetoothPrinter.print({ address, data: bytesToBase64(bytes) })
     },
   }
 }

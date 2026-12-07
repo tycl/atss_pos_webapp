@@ -87,8 +87,19 @@ export interface Settings {
   // Not in section 6 either — where this device finds its local print-bridge
   // agent (section 2's "local print-bridge agent ... over LAN HTTP").
   // Defaults to http://localhost:7777 (the common case: agent and browser
-  // on the same counter PC) but is overridable per outlet.
+  // on the same counter PC) but is overridable per outlet. This is the
+  // receipt printer's bridge URL specifically — see kitchen_print_bridge_url
+  // for the second, independent printer.
   print_bridge_url: string | null
+  // A second print-bridge agent instance (its own port/printer) for kitchen
+  // tickets, independent from the receipt printer above.
+  kitchen_print_bridge_url: string | null
+  // On/off switches independent of the URLs above, so an owner can disable
+  // a printer temporarily (e.g. it's being serviced) without losing its
+  // saved address. Default true: a configured URL already implied printing
+  // before these existed, so this preserves that for existing outlets.
+  receipt_printer_enabled: boolean
+  kitchen_printer_enabled: boolean
   // Off by default so existing outlets' POS grids look the same until an
   // owner opts in after adding photos to their items.
   show_item_photos: boolean

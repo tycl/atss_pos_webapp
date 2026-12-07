@@ -37,8 +37,8 @@ const NAV_LINKS = [
     ? [
         {
           to: '/backoffice/android-printer',
-          label: 'Bluetooth printer',
-          description: 'Pair this tablet’s receipt printer',
+          label: 'Printers',
+          description: 'Pair this tablet’s receipt and kitchen printers',
         },
       ]
     : []),

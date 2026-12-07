@@ -7,12 +7,18 @@ import {
   getActiveOutletId,
   getBluetoothPrinterAddress,
   getDeviceIdForOutlet,
+  getKitchenBluetoothPrinterAddress,
   getTabSessionId,
+  isKitchenPrinterEnabled,
+  isReceiptPrinterEnabled,
   setActiveDeviceId,
   setActiveMerchantId,
   setActiveOutletId,
   setBluetoothPrinterAddress,
   setDeviceIdForOutlet,
+  setKitchenBluetoothPrinterAddress,
+  setKitchenPrinterEnabled,
+  setReceiptPrinterEnabled,
 } from './localSession'
 
 beforeEach(() => {
@@ -97,6 +103,53 @@ describe('getBluetoothPrinterAddress', () => {
     setBluetoothPrinterAddress('00:11:22:33:44:55')
     clearActiveMerchant()
     expect(getBluetoothPrinterAddress()).toBe('00:11:22:33:44:55')
+  })
+})
+
+describe('getKitchenBluetoothPrinterAddress', () => {
+  it('returns null when nothing has been paired yet', () => {
+    expect(getKitchenBluetoothPrinterAddress()).toBeNull()
+  })
+
+  it('stores and retrieves the paired kitchen printer address, independently of the receipt printer', () => {
+    setBluetoothPrinterAddress('00:11:22:33:44:55')
+    setKitchenBluetoothPrinterAddress('AA:BB:CC:DD:EE:FF')
+    expect(getKitchenBluetoothPrinterAddress()).toBe('AA:BB:CC:DD:EE:FF')
+    expect(getBluetoothPrinterAddress()).toBe('00:11:22:33:44:55')
+  })
+
+  it('is not cleared by clearActiveMerchant — it is tied to the device, not the merchant', () => {
+    setKitchenBluetoothPrinterAddress('AA:BB:CC:DD:EE:FF')
+    clearActiveMerchant()
+    expect(getKitchenBluetoothPrinterAddress()).toBe('AA:BB:CC:DD:EE:FF')
+  })
+})
+
+describe('printer enabled flags', () => {
+  it('default to enabled when never set', () => {
+    expect(isReceiptPrinterEnabled()).toBe(true)
+    expect(isKitchenPrinterEnabled()).toBe(true)
+  })
+
+  it('can be disabled and re-enabled independently per printer', () => {
+    setReceiptPrinterEnabled(false)
+    expect(isReceiptPrinterEnabled()).toBe(false)
+    expect(isKitchenPrinterEnabled()).toBe(true)
+
+    setKitchenPrinterEnabled(false)
+    expect(isKitchenPrinterEnabled()).toBe(false)
+
+    setReceiptPrinterEnabled(true)
+    expect(isReceiptPrinterEnabled()).toBe(true)
+    expect(isKitchenPrinterEnabled()).toBe(false)
+  })
+
+  it('are not cleared by clearActiveMerchant', () => {
+    setReceiptPrinterEnabled(false)
+    setKitchenPrinterEnabled(false)
+    clearActiveMerchant()
+    expect(isReceiptPrinterEnabled()).toBe(false)
+    expect(isKitchenPrinterEnabled()).toBe(false)
   })
 })
 

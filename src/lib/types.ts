@@ -103,6 +103,11 @@ export interface Settings {
   // Off by default so existing outlets' POS grids look the same until an
   // owner opts in after adding photos to their items.
   show_item_photos: boolean
+  // Defaults true: preserves current behavior for every existing outlet
+  // already using tables. Takeaway itself has no toggle — always
+  // available. Turning this off never deletes existing Table rows; it
+  // only hides/skips dine-in UI.
+  dine_in_enabled: boolean
 }
 
 export interface Category {

@@ -19,6 +19,7 @@ const initial: Settings = {
   receipt_printer_enabled: true,
   kitchen_printer_enabled: true,
   show_item_photos: false,
+  dine_in_enabled: true,
 }
 
 beforeEach(async () => {
@@ -52,5 +53,11 @@ describe('settings', () => {
 
   it('throws when the outlet has no settings row', async () => {
     await expect(updateSettings('missing-outlet', { sst_enabled: true })).rejects.toThrow()
+  })
+
+  it('persists dine_in_enabled and round-trips it via getSettings', async () => {
+    await updateSettings(OUTLET_ID, { dine_in_enabled: false })
+
+    expect((await getSettings(OUTLET_ID))?.dine_in_enabled).toBe(false)
   })
 })

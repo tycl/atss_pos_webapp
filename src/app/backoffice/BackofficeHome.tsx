@@ -8,46 +8,55 @@ import { useStaffSession } from '../../features/auth/useStaffSession'
 import { OutletSwitcher } from '../../features/outlet/components/OutletSwitcher'
 import { listOpenOrders } from '../../features/ordering/orderApi'
 import { buildDailySalesReport } from '../../features/reports/api'
+import { getSettings } from '../../features/settings/api'
 import { pullOrdersForDate } from '../../features/sync/pullOrdersForDate'
 import { useOnlineStatus } from '../../features/sync/useOnlineStatus'
-
-const NAV_LINKS = [
-  { to: '/backoffice/outlets', label: 'Outlets', description: 'Add or manage branches' },
-  { to: '/backoffice/menu', label: 'Menu', description: 'Categories, items, modifiers' },
-  { to: '/backoffice/tables', label: 'Tables', description: 'Dine-in table layout' },
-  { to: '/backoffice/staff', label: 'Staff', description: 'Roles, PINs, access' },
-  { to: '/backoffice/tills', label: 'Tills', description: 'Rename, deactivate, re-claim' },
-  {
-    to: '/backoffice/settings',
-    label: 'Outlet settings',
-    description: 'Tax, service charge, printing',
-  },
-  { to: '/reports/daily-sales', label: 'Daily sales report', description: "Today's Z report" },
-  {
-    to: '/backoffice/dashboard',
-    label: 'Dashboard',
-    description: 'Sales by day, top items, CSV export',
-  },
-  {
-    to: '/backoffice/sync-issues',
-    label: 'Sync issues',
-    description: 'Records stuck syncing, and why',
-  },
-  ...(Capacitor.isNativePlatform()
-    ? [
-        {
-          to: '/backoffice/android-printer',
-          label: 'Printers',
-          description: 'Pair this tablet’s receipt and kitchen printers',
-        },
-      ]
-    : []),
-]
 
 export function BackofficeHome() {
   const { staff, logout } = useStaffSession()
   const outletId = getActiveOutletId()
   const isOnline = useOnlineStatus()
+  const settings = useLiveQuery(
+    () => (outletId ? getSettings(outletId) : Promise.resolve(undefined)),
+    [outletId],
+    undefined,
+  )
+  const dineInEnabled = settings?.dine_in_enabled ?? true
+
+  const navLinks = [
+    { to: '/backoffice/outlets', label: 'Outlets', description: 'Add or manage branches' },
+    { to: '/backoffice/menu', label: 'Menu', description: 'Categories, items, modifiers' },
+    ...(dineInEnabled
+      ? [{ to: '/backoffice/tables', label: 'Tables', description: 'Dine-in table layout' }]
+      : []),
+    { to: '/backoffice/staff', label: 'Staff', description: 'Roles, PINs, access' },
+    { to: '/backoffice/tills', label: 'Tills', description: 'Rename, deactivate, re-claim' },
+    {
+      to: '/backoffice/settings',
+      label: 'Outlet settings',
+      description: 'Tax, service charge, printing',
+    },
+    { to: '/reports/daily-sales', label: 'Daily sales report', description: "Today's Z report" },
+    {
+      to: '/backoffice/dashboard',
+      label: 'Dashboard',
+      description: 'Sales by day, top items, CSV export',
+    },
+    {
+      to: '/backoffice/sync-issues',
+      label: 'Sync issues',
+      description: 'Records stuck syncing, and why',
+    },
+    ...(Capacitor.isNativePlatform()
+      ? [
+          {
+            to: '/backoffice/android-printer',
+            label: 'Printers',
+            description: 'Pair this tablet’s receipt and kitchen printers',
+          },
+        ]
+      : []),
+  ]
 
   // Same reasoning as DailySalesReportPage: this device's Dexie only has
   // orders it took itself, so pull today's orders down from other devices
@@ -112,7 +121,7 @@ export function BackofficeHome() {
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {NAV_LINKS.map((link) => (
+          {navLinks.map((link) => (
             <Link
               key={link.to}
               to={link.to}

@@ -176,6 +176,11 @@ export function PosHome() {
       return
     }
 
+    if (!settings.dine_in_enabled) {
+      await submitNewOrder('takeaway', null)
+      return
+    }
+
     setShowPlaceOrderModal(true)
   }
 
@@ -241,7 +246,7 @@ export function PosHome() {
             to="/pos/open-orders"
             className="inline-flex h-11 items-center rounded-lg border border-slate-300 bg-white px-3 font-medium text-slate-700 hover:bg-slate-50"
           >
-            Open tables
+            {(settings?.dine_in_enabled ?? true) ? 'Open tables' : 'Open orders'}
           </Link>
           <Link
             to="/pos/orders"

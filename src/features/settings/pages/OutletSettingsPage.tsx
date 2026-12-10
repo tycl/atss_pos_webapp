@@ -43,11 +43,11 @@ export function OutletSettingsPage() {
         cash_rounding_enabled: form.get('cash_rounding_enabled') === 'on',
         duitnow_qr_url: String(form.get('duitnow_qr_url') || '').trim() || null,
         print_bridge_url: String(form.get('print_bridge_url') || '').trim() || null,
-        kitchen_print_bridge_url:
-          String(form.get('kitchen_print_bridge_url') || '').trim() || null,
+        kitchen_print_bridge_url: String(form.get('kitchen_print_bridge_url') || '').trim() || null,
         receipt_printer_enabled: form.get('receipt_printer_enabled') === 'on',
         kitchen_printer_enabled: form.get('kitchen_printer_enabled') === 'on',
         show_item_photos: form.get('show_item_photos') === 'on',
+        dine_in_enabled: form.get('dine_in_enabled') === 'on',
       })
       setSaved(true)
       setTimeout(() => setSaved(false), 2000)
@@ -126,6 +126,21 @@ export function OutletSettingsPage() {
             />
             <span className="font-medium text-slate-800">Show item photos on the POS screen</span>
           </label>
+
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              name="dine_in_enabled"
+              defaultChecked={settings?.dine_in_enabled}
+              className="h-4 w-4"
+            />
+            <span className="font-medium text-slate-800">Offer dine-in (table service)</span>
+          </label>
+          <p className="text-xs text-slate-400">
+            Takeaway is always available. Turning this off hides tables and skips the
+            dine-in/takeaway prompt when placing a new order — existing tables aren't deleted and
+            come back instantly if you turn this on again.
+          </p>
 
           <label className="block text-sm text-slate-600">
             DuitNow QR image URL

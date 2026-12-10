@@ -35,6 +35,7 @@ const settings: Settings = {
   receipt_printer_enabled: true,
   kitchen_printer_enabled: true,
   show_item_photos: false,
+  dine_in_enabled: true,
 }
 
 function cartLine(i: number): CartLine {

@@ -43,6 +43,7 @@ const baseSettings: Settings = {
   receipt_printer_enabled: true,
   kitchen_printer_enabled: true,
   show_item_photos: false,
+  dine_in_enabled: true,
 }
 
 const bluetoothProvider = {} as PrintingProvider

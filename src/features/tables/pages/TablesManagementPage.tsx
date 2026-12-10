@@ -5,6 +5,7 @@ import { getActiveMerchantId, getActiveOutletId } from '../../../lib/localSessio
 import { useLiveQuery } from '../../../lib/useLiveQuery'
 import { useStaffSession } from '../../auth/useStaffSession'
 import { ConfirmButton } from '../../menu/components/ConfirmButton'
+import { getSettings } from '../../settings/api'
 import { createTable, deleteTable, listTables, updateTable } from '../api'
 
 export function TablesManagementPage() {
@@ -16,12 +17,18 @@ export function TablesManagementPage() {
     [outletId],
     [],
   )
+  const settings = useLiveQuery(
+    () => (outletId ? getSettings(outletId) : Promise.resolve(undefined)),
+    [outletId],
+    undefined,
+  )
   const [newName, setNewName] = useState('')
   const [error, setError] = useState<string | null>(null)
 
   if (!staff) return <Navigate to="/login" replace />
   if (staff.role !== 'owner') return <Navigate to="/pos" replace />
   if (!merchantId || !outletId) return <Navigate to="/onboarding" replace />
+  if (settings && !settings.dine_in_enabled) return <Navigate to="/backoffice" replace />
 
   async function handleAdd(event: FormEvent) {
     event.preventDefault()

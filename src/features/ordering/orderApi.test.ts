@@ -33,6 +33,7 @@ const allOffSettings: Settings = {
   receipt_printer_enabled: true,
   kitchen_printer_enabled: true,
   show_item_photos: false,
+  dine_in_enabled: true,
 }
 
 function tehAis(overrides: Partial<CartLine> = {}): CartLine {

@@ -13,6 +13,7 @@ import type {
   OrderLine,
   Outlet,
   Payment,
+  PlatformSettings,
   Settings,
   Shift,
   Staff,
@@ -46,6 +47,7 @@ export class AtssPosDB extends Dexie {
   audit_log!: EntityTable<AuditLog, 'id'>
   sync_queue!: EntityTable<SyncQueueItem, 'id'>
   device_bindings!: EntityTable<DeviceBinding, 'outlet_id'>
+  platform_settings!: EntityTable<PlatformSettings, 'id'>
 
   constructor() {
     super('atss-pos')
@@ -72,6 +74,11 @@ export class AtssPosDB extends Dexie {
     // features/device/api.ts and DeviceBinding's own doc comment in types.ts.
     this.version(2).stores({
       device_bindings: 'outlet_id',
+    })
+    // Platform-wide support contact (phone/WhatsApp) shown on the login
+    // screen — a single global row, not merchant/outlet-scoped.
+    this.version(3).stores({
+      platform_settings: 'id',
     })
   }
 }

@@ -30,6 +30,15 @@ export interface Merchant {
   subscription_expires_at: ISODateTime | null
 }
 
+// Platform-wide support contact (phone/WhatsApp), shown on the staff login
+// screen. A single global row, not merchant/outlet-scoped.
+export interface PlatformSettings {
+  id: 'global'
+  support_phone: string | null
+  support_whatsapp: string | null
+  updated_at: ISODateTime
+}
+
 export interface Outlet {
   id: UUID
   merchant_id: UUID

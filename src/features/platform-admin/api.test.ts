@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { listDevicesForMerchant, listMerchantsWithCounts, setDeviceActive } from './api'
+import {
+  getPlatformSettings,
+  listDevicesForMerchant,
+  listMerchantsWithCounts,
+  setDeviceActive,
+  updatePlatformSettings,
+} from './api'
 
 const { fromMock } = vi.hoisted(() => ({ fromMock: vi.fn() }))
 
@@ -109,5 +115,67 @@ describe('setDeviceActive', () => {
     }))
 
     await expect(setDeviceActive('device-1', false)).rejects.toBe(writeError)
+  })
+})
+
+describe('getPlatformSettings', () => {
+  it('returns the global settings row', async () => {
+    const settings = { id: 'global', support_phone: '012-3456789', support_whatsapp: null }
+    fromMock.mockImplementation((table: string) => {
+      if (table === 'platform_settings') {
+        return {
+          select: () => ({ eq: () => ({ single: async () => ({ data: settings, error: null }) }) }),
+        }
+      }
+      throw new Error(`unexpected table in test: ${table}`)
+    })
+
+    expect(await getPlatformSettings()).toEqual(settings)
+  })
+
+  it('propagates a Supabase read error', async () => {
+    const readError = new Error('network error')
+    fromMock.mockImplementation(() => ({
+      select: () => ({ eq: () => ({ single: async () => ({ data: null, error: readError }) }) }),
+    }))
+
+    await expect(getPlatformSettings()).rejects.toBe(readError)
+  })
+})
+
+describe('updatePlatformSettings', () => {
+  it('updates the global settings row and returns the saved row', async () => {
+    const saved = { id: 'global', support_phone: '012-9999999', support_whatsapp: null }
+    const updateMock = vi.fn(() => ({
+      eq: () => ({ select: () => ({ single: async () => ({ data: saved, error: null }) }) }),
+    }))
+    fromMock.mockImplementation((table: string) => {
+      if (table === 'platform_settings') return { update: updateMock }
+      throw new Error(`unexpected table in test: ${table}`)
+    })
+
+    const result = await updatePlatformSettings({
+      support_phone: '012-9999999',
+      support_whatsapp: null,
+    })
+
+    expect(updateMock).toHaveBeenCalledWith({
+      support_phone: '012-9999999',
+      support_whatsapp: null,
+    })
+    expect(result).toEqual(saved)
+  })
+
+  it('propagates a Supabase write error', async () => {
+    const writeError = new Error('network error')
+    fromMock.mockImplementation(() => ({
+      update: () => ({
+        eq: () => ({ select: () => ({ single: async () => ({ data: null, error: writeError }) }) }),
+      }),
+    }))
+
+    await expect(
+      updatePlatformSettings({ support_phone: null, support_whatsapp: null }),
+    ).rejects.toBe(writeError)
   })
 })

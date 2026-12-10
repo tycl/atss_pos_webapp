@@ -1,5 +1,11 @@
 import { supabase } from '../../lib/supabase'
-import type { Device, Merchant, MerchantPlan, MerchantStatus } from '../../lib/types'
+import type {
+  Device,
+  Merchant,
+  MerchantPlan,
+  MerchantStatus,
+  PlatformSettings,
+} from '../../lib/types'
 
 export interface MerchantWithCounts extends Merchant {
   outletCount: number
@@ -90,6 +96,35 @@ export async function updateMerchantSubscription(
     .from('merchants')
     .update(input)
     .eq('id', merchantId)
+    .select()
+    .single()
+  if (error) throw error
+  return data
+}
+
+/** The platform-wide support contact (phone/WhatsApp) shown on every login screen. */
+export async function getPlatformSettings(): Promise<PlatformSettings> {
+  const { data, error } = await supabase
+    .from('platform_settings')
+    .select()
+    .eq('id', 'global')
+    .single()
+  if (error) throw error
+  return data
+}
+
+export interface UpdatePlatformSettingsInput {
+  support_phone: string | null
+  support_whatsapp: string | null
+}
+
+export async function updatePlatformSettings(
+  input: UpdatePlatformSettingsInput,
+): Promise<PlatformSettings> {
+  const { data, error } = await supabase
+    .from('platform_settings')
+    .update(input)
+    .eq('id', 'global')
     .select()
     .single()
   if (error) throw error

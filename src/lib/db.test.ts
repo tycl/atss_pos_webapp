@@ -20,6 +20,7 @@ describe('AtssPosDB schema', () => {
         'order_lines',
         'outlets',
         'payments',
+        'platform_settings',
         'settings',
         'shifts',
         'staff',

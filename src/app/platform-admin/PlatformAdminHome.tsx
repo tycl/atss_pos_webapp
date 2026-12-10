@@ -3,13 +3,15 @@ import { useNavigate } from 'react-router-dom'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import {
+  getPlatformSettings,
   listDevicesForMerchant,
   listMerchantsWithCounts,
   setDeviceActive,
   updateMerchantSubscription,
+  updatePlatformSettings,
   type MerchantWithCounts,
 } from '../../features/platform-admin/api'
-import type { Device } from '../../lib/types'
+import type { Device, PlatformSettings } from '../../lib/types'
 import { supabase } from '../../lib/supabase'
 
 /** `<input type="date">` wants `YYYY-MM-DD`; our columns are full timestamps (or null). */
@@ -38,12 +40,37 @@ export function PlatformAdminHome() {
   const [devicesLoadingId, setDevicesLoadingId] = useState<string | null>(null)
   const [devicesError, setDevicesError] = useState<string | null>(null)
   const [togglingDeviceId, setTogglingDeviceId] = useState<string | null>(null)
+  const [platformSettings, setPlatformSettings] = useState<PlatformSettings | null>(null)
+  const [savingPlatformSettings, setSavingPlatformSettings] = useState(false)
+  const [platformSettingsError, setPlatformSettingsError] = useState<string | null>(null)
 
   useEffect(() => {
     void listMerchantsWithCounts()
       .then(setMerchants)
       .catch((err) => setError(err instanceof Error ? err.message : 'Could not load merchants'))
+    void getPlatformSettings()
+      .then(setPlatformSettings)
+      .catch((err) =>
+        setPlatformSettingsError(err instanceof Error ? err.message : 'Could not load settings'),
+      )
   }, [])
+
+  async function handleSavePlatformSettings() {
+    if (!platformSettings) return
+    setPlatformSettingsError(null)
+    setSavingPlatformSettings(true)
+    try {
+      const saved = await updatePlatformSettings({
+        support_phone: platformSettings.support_phone,
+        support_whatsapp: platformSettings.support_whatsapp,
+      })
+      setPlatformSettings(saved)
+    } catch (err) {
+      setPlatformSettingsError(err instanceof Error ? err.message : 'Could not save settings')
+    } finally {
+      setSavingPlatformSettings(false)
+    }
+  }
 
   async function handleSignOut() {
     await supabase.auth.signOut()
@@ -134,6 +161,56 @@ export function PlatformAdminHome() {
         </div>
 
         {error && <p className="text-sm text-red-600">{error}</p>}
+
+        <Card>
+          <h2 className="mb-2 text-sm font-semibold text-slate-700">
+            Support contact (shown on every login screen)
+          </h2>
+          {platformSettingsError && (
+            <p className="mb-2 text-sm text-red-600">{platformSettingsError}</p>
+          )}
+          {platformSettings ? (
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="text-sm text-slate-700">
+                Phone
+                <input
+                  type="text"
+                  value={platformSettings.support_phone ?? ''}
+                  onChange={(e) =>
+                    setPlatformSettings({
+                      ...platformSettings,
+                      support_phone: e.target.value || null,
+                    })
+                  }
+                  className="mt-1 block rounded border border-slate-300 px-2 py-1"
+                />
+              </label>
+              <label className="text-sm text-slate-700">
+                WhatsApp
+                <input
+                  type="text"
+                  value={platformSettings.support_whatsapp ?? ''}
+                  onChange={(e) =>
+                    setPlatformSettings({
+                      ...platformSettings,
+                      support_whatsapp: e.target.value || null,
+                    })
+                  }
+                  className="mt-1 block rounded border border-slate-300 px-2 py-1"
+                />
+              </label>
+              <Button
+                size="md"
+                disabled={savingPlatformSettings}
+                onClick={() => void handleSavePlatformSettings()}
+              >
+                {savingPlatformSettings ? 'Saving…' : 'Save'}
+              </Button>
+            </div>
+          ) : (
+            !platformSettingsError && <p className="text-sm text-slate-500">Loading…</p>
+          )}
+        </Card>
 
         {merchants === null && !error && <p className="text-sm text-slate-500">Loading…</p>}
 

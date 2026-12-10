@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { downloadCsv, toCsv } from '../../../lib/csv'
 import { parseLocalDateInputValue, toLocalDateInputValue } from '../../../lib/date'
@@ -6,7 +6,9 @@ import { getActiveOutletId } from '../../../lib/localSession'
 import { formatSenAsRM } from '../../../lib/money'
 import { useLiveQuery } from '../../../lib/useLiveQuery'
 import { useStaffSession } from '../../auth/useStaffSession'
-import { buildSalesByDayReport, buildTopItemsReport } from '../api'
+import { pullOrdersForDate } from '../../sync/pullOrdersForDate'
+import { useOnlineStatus } from '../../sync/useOnlineStatus'
+import { buildSalesByDayReport, buildTopItemsReport, eachLocalDateInRange } from '../api'
 
 function defaultStart(): Date {
   const d = new Date()
@@ -28,6 +30,37 @@ export function OwnerDashboardPage() {
 
   const start = parseLocalDateInputValue(startInput)
   const end = parseLocalDateInputValue(endInput)
+
+  const isOnline = useOnlineStatus()
+  const [cloudSyncError, setCloudSyncError] = useState<string | null>(null)
+
+  // This device's Dexie only has orders it took itself (CLAUDE.md section 8:
+  // the sync queue only pushes device -> cloud). Pull the selected range's
+  // orders down from Supabase first so the report below also covers orders
+  // taken on other devices.
+  useEffect(() => {
+    if (!outletId || !isOnline) return
+    let cancelled = false
+    const rangeStart = parseLocalDateInputValue(startInput)
+    const rangeEnd = parseLocalDateInputValue(endInput)
+    Promise.all(
+      eachLocalDateInRange(rangeStart, rangeEnd).map((date) => pullOrdersForDate(outletId, date)),
+    )
+      .then(() => {
+        if (!cancelled) setCloudSyncError(null)
+      })
+      .catch((err) => {
+        console.error('dashboard: could not pull orders from the cloud', err)
+        if (!cancelled) {
+          setCloudSyncError(
+            'Could not refresh from the cloud — showing what this device has stored.',
+          )
+        }
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [outletId, startInput, endInput, isOnline])
 
   const salesByDay = useLiveQuery(
     () => (outletId ? buildSalesByDayReport(outletId, start, end) : Promise.resolve([])),
@@ -98,6 +131,8 @@ export function OwnerDashboardPage() {
             />
           </label>
         </div>
+
+        {cloudSyncError && <p className="text-sm text-amber-600">{cloudSyncError}</p>}
 
         <div className="rounded-lg bg-white p-4 shadow">
           <div className="mb-3 flex items-center justify-between">

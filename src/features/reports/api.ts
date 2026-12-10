@@ -130,7 +130,7 @@ export async function buildDailySalesReport(
   }
 }
 
-function eachLocalDateInRange(start: Date, end: Date): Date[] {
+export function eachLocalDateInRange(start: Date, end: Date): Date[] {
   const dates: Date[] = []
   const cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate())
   const last = new Date(end.getFullYear(), end.getMonth(), end.getDate())
